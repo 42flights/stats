@@ -4,28 +4,1621 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>42 Flights e.V.</title>
-  <link rel="icon" type="image/png" href="./favicon/favicon-96x96.png" sizes="96x96" />
-  <link rel="icon" type="image/svg+xml" href="./favicon/favicon.svg" />
-  <link rel="shortcut icon" href="./favicon/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./favicon/apple-touch-icon.png" />
-  <meta name="apple-mobile-web-app-title" content="42 Flights e.V." />
-  <link rel="manifest" href="./favicon/site.webmanifest" />
   <style>
-    html, body {
+    :root {
+      --bg: #f4f5f7;
+      --card: #ffffff;
+      --text: #18181b;
+      --muted: #71717a;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --border: #e4e4e7;
+      --box-bg: #f8fafc;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --error-bg: #fee2e2;
+      --error-text: #991b1b;
+      --badge-bg: #dbeafe;
+      --badge-text: #1e40af;
+      --badge-border: #93c5fd;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
       padding: 0;
-      height: 100%;
-      overflow: hidden;
     }
-    iframe {
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 48px;
+    }
+
+    .container {
+      max-width: 640px;
+      margin: 16px auto 0;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    .lock-card {
+      max-width: 380px;
+      margin: 48px auto 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 20px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lock-image-wrap {
       width: 100%;
-      height: 100dvh;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--box-bg);
+      padding: 6px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .lock-image-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 180px;
+      object-fit: contain;
+      display: block;
+      border-radius: 8px;
+    }
+
+    .lock-subtitle {
+      font-size: 0.86rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .captcha-row {
+      margin-top: 4px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 78px;
+      overflow: visible;
+    }
+
+    @media (max-width: 380px) {
+      #login-recaptcha-container {
+        transform: scale(0.88);
+        transform-origin: center center;
+      }
+    }
+
+    .hero-image-wrap {
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .hero-image-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 320px;
+      object-fit: contain;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .greeting-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .greeting-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .rank-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 8px;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      border: 1px solid var(--badge-border);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .action-row {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .report-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .report-btn:hover {
+      background: var(--box-bg);
+      border-color: #cbd5e1;
+    }
+
+    .report-btn:active {
+      transform: translateY(1px);
+    }
+
+    .session-countdown {
+      font-size: 0.75rem;
+      color: var(--muted);
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .filter-row {
+      position: relative;
+      display: none;
+      justify-content: center;
+    }
+
+    .filter-row.visible {
+      display: flex;
+    }
+
+    .filter-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+      transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .filter-btn:hover {
+      background: var(--box-bg);
+      color: var(--text);
+      border-color: #cbd5e1;
+    }
+
+    .filter-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      min-width: 190px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12);
+      z-index: 30;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .filter-menu.open {
+      display: flex;
+    }
+
+    .filter-option {
+      width: 100%;
+      padding: 8px 10px;
       border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-option:hover {
+      background: var(--box-bg);
+    }
+
+    .filter-option.active {
+      background: #eff6ff;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .toast-banner {
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      text-align: center;
+      display: none;
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid #bbf7d0;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .toast-banner.visible {
       display: block;
     }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--box-bg);
+      color: var(--text);
+      font-size: 1.1rem;
+      line-height: 1;
+      cursor: pointer;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .form-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .form-input {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--box-bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: inherit;
+      line-height: 40px;
+      outline: none;
+    }
+
+    select.form-input {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 11px;
+      line-height: 1.25;
+    }
+
+    input[type="date"].form-input {
+      display: block;
+      width: 100%;
+      min-height: 40px;
+      padding: 0 8px;
+      line-height: 40px;
+    }
+
+    .form-input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+
+    .confirm-text {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-secondary {
+      padding: 9px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-banner {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .status-banner.success {
+      display: block;
+      background: var(--success-bg);
+      color: var(--success-text);
+    }
+
+    .status-banner.error {
+      display: block;
+      background: var(--error-bg);
+      color: var(--error-text);
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 1.08rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-box {
+      background: var(--box-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      text-align: center;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .metric-box.sorted-active {
+      background: var(--badge-bg);
+      border-color: var(--badge-border);
+      color: var(--badge-text);
+    }
+
+    .metric-box.sorted-active .metric-label,
+    .metric-box.sorted-active .metric-count,
+    .metric-box.sorted-active .metric-avg {
+      color: var(--badge-text);
+    }
+
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .metric-count {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .metric-avg {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px 16px;
+    }
   </style>
+  <script src="https://www.google.com/recaptcha/api.js?onload=onRecaptchaScriptLoaded&render=explicit" async defer></script>
 </head>
 <body>
-  <iframe src="https://script.google.com/macros/s/AKfycbyNz_DWh3kO3d2AFFBlN9LiYVKyC6rMoWcqR5mUJBww_XnRgVBqzb5IDtVAy7cg-Ae3/exec"></iframe>
+  <div id="lock-screen" class="container">
+    <form id="pin-unlock-form" class="lock-card" onsubmit="submitAppPin(event)">
+      <div class="lock-image-wrap">
+        <img
+          src="https://lh3.googleusercontent.com/d/1cbNCt2XxqgPrNAaG7MboPqFa9s9mt_Jp"
+          alt="Vereinslogo"
+        >
+      </div>
+      <p class="lock-subtitle">Bitte anmelden, um die Statistik zu laden.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="member-input">Mitglied</label>
+        <input
+          class="form-input"
+          type="text"
+          autocomplete="username"
+          id="member-input"
+          name="member"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="app-pin-input">PIN</label>
+        <input
+          class="form-input"
+          type="password"
+          inputmode="numeric"
+          autocomplete="off"
+          maxlength="10"
+          id="app-pin-input"
+          required
+        >
+      </div>
+
+      <div class="captcha-row">
+        <div id="login-recaptcha-container"></div>
+      </div>
+
+      <button type="submit" id="unlock-btn" class="btn-primary">Anmelden</button>
+      <div id="lock-status" class="status-banner"></div>
+    </form>
+  </div>
+
+  <div id="app-content" style="display: none;">
+    <div id="hero-box" class="container">
+      <div class="hero-image-wrap">
+        <img
+          id="hero-img"
+          src="https://lh3.googleusercontent.com/d/1cbNCt2XxqgPrNAaG7MboPqFa9s9mt_Jp"
+          alt="Vereinslogo"
+        >
+      </div>
+      <div id="greeting-box" class="greeting-box">
+        <div id="greeting-text" class="greeting-text"></div>
+        <span id="rank-badge" class="rank-badge" style="display: none;"></span>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="action-row">
+        <div id="report-action-row" style="display: none;">
+          <button type="button" class="report-btn" onclick="openReportModal()">
+            Spielbericht erstellen
+          </button>
+        </div>
+
+        <button type="button" id="toggle-members-btn" class="report-btn" onclick="toggleAllMembers()">
+          Zeige alle Mitglieder
+        </button>
+
+        <button type="button" id="logout-btn" class="report-btn" onclick="logoutUser()">
+          Abmelden
+        </button>
+
+        <div id="session-countdown" class="session-countdown">Sitzung läuft ab in: 10:00</div>
+      </div>
+
+      <div id="filter-row" class="filter-row">
+        <button
+          type="button"
+          id="sort-filter-btn"
+          class="filter-btn"
+          aria-haspopup="menu"
+          aria-expanded="false"
+          onclick="toggleSortMenu(event)"
+        >
+          Sortieren: <span id="sort-current-label">Name</span> ▾
+        </button>
+
+        <div id="sort-menu" class="filter-menu" role="menu">
+          <button type="button" class="filter-option active" data-sort="name" onclick="setSortMode('name')">
+            <span>Name</span>
+          </button>
+          <button type="button" class="filter-option" data-sort="HS" onclick="setSortMode('HS')">
+            <span>High-Score</span>
+          </button>
+          <button type="button" class="filter-option" data-sort="LS" onclick="setSortMode('LS')">
+            <span>Low-Score</span>
+          </button>
+          <button type="button" class="filter-option" data-sort="TS" onclick="setSortMode('TS')">
+            <span>Tagessiege</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="save-toast" class="toast-banner" role="status" aria-live="polite"></div>
+    </div>
+
+    <div id="report-modal" class="modal-backdrop" onclick="handleBackdropClick(event)">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <h2 id="modal-title" class="modal-title">Spielbericht erstellen</h2>
+          <button type="button" class="close-btn" onclick="closeReportModal()" aria-label="Schließen">&times;</button>
+        </div>
+
+        <form id="report-form" onsubmit="submitReport(event)">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="Datum">Datum</label>
+              <input class="form-input" type="date" id="Datum" name="Datum" required>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="Betrag">Betrag (€)</label>
+              <input
+                class="form-input numeric-only"
+                type="text"
+                inputmode="decimal"
+                placeholder="0,00 €"
+                id="Betrag"
+                name="Betrag"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="Mitgliederzahl">Mitgliederzahl</label>
+              <input
+                class="form-input numeric-only"
+                type="text"
+                inputmode="numeric"
+                id="Mitgliederzahl"
+                name="Mitgliederzahl"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="Gastzahl">Gästezahl</label>
+              <input
+                class="form-input numeric-only"
+                type="text"
+                inputmode="numeric"
+                id="Gastzahl"
+                name="Gastzahl"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="HS-Mitglied">High-Score (Mitglied)</label>
+              <select class="form-input player-select" id="HS-Mitglied" name="HS-Mitglied">
+                <option value="">– Bitte wählen –</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="HS-Wert">High-Score (Wert)</label>
+              <input
+                class="form-input numeric-only"
+                type="text"
+                inputmode="decimal"
+                id="HS-Wert"
+                name="HS-Wert"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="LS-Mitglied">Low-Score (Mitglied)</label>
+              <select class="form-input player-select" id="LS-Mitglied" name="LS-Mitglied">
+                <option value="">– Bitte wählen –</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="LS-Wert">Low-Score (Wert)</label>
+              <input
+                class="form-input numeric-only"
+                type="text"
+                inputmode="decimal"
+                id="LS-Wert"
+                name="LS-Wert"
+              >
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="TS-Mitglied">Tagessieg (Mitglied)</label>
+              <select class="form-input player-select" id="TS-Mitglied" name="TS-Mitglied">
+                <option value="">– Bitte wählen –</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="TS-Wert">Tagessieg (Wert)</label>
+              <input
+                class="form-input numeric-only"
+                type="text"
+                inputmode="decimal"
+                id="TS-Wert"
+                name="TS-Wert"
+              >
+            </div>
+          </div>
+
+          <p class="confirm-text">
+            Ich bestätige die Richtigkeit und Vollständigkeit der eingegebenen Daten.
+          </p>
+
+          <div id="form-status" class="status-banner"></div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-secondary" onclick="closeReportModal()">Abbrechen</button>
+            <button type="submit" id="save-report-btn" class="btn-primary">Speichern</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <main id="list" class="container"></main>
+  </div>
+
+  <script>
+    // HIER DEINE VERÖFFENTLICHTE APPS-SCRIPT-WEB-APP-URL EINTRAGEN:
+    const APPS_SCRIPT_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyNz_DWh3kO3d2AFFBlN9LiYVKyC6rMoWcqR5mUJBww_XnRgVBqzb5IDtVAy7cg-Ae3/exec';
+    const FALLBACK_RECAPTCHA_SITE_KEY = '';
+
+    const SESSION_DURATION_MS = 10 * 60 * 1000;
+    const ALLOWED_REPORT_RANKS = ['Sergeant', 'Corporal', 'Lance Corporal', 'Private'];
+
+    let rawItems = [];
+    let currentUser = null;
+    let recaptchaSiteKey = String(FALLBACK_RECAPTCHA_SITE_KEY || '').trim();
+    let recaptchaScriptReady = false;
+    let loginRecaptchaWidgetId = null;
+    let sessionToken = '';
+    let sessionExpiresAt = 0;
+    let countdownInterval = null;
+    let isUnlocked = false;
+    let toastTimer = null;
+    let currentSort = 'name';
+    let showAllMembers = false;
+
+    const sortLabels = {
+      name: 'Name',
+      HS: 'High-Score',
+      LS: 'Low-Score',
+      TS: 'Tagessiege'
+    };
+
+    const euroFormatter = new Intl.NumberFormat('de-DE', {
+      style: 'currency',
+      currency: 'EUR',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+
+    function escapeHtml(value) {
+      return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function callApi(action, payload = {}) {
+      if (!APPS_SCRIPT_WEB_APP_URL || APPS_SCRIPT_WEB_APP_URL.includes('DEINE_DEPLOYMENT_ID')) {
+        throw new Error('Bitte APPS_SCRIPT_WEB_APP_URL in index.html hinterlegen.');
+      }
+
+      const response = await fetch(APPS_SCRIPT_WEB_APP_URL, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(Object.assign({ action: action }, payload)),
+        redirect: 'follow'
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server-Anfrage fehlgeschlagen (HTTP ${response.status}).`);
+      }
+
+      const text = await response.text();
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch (err) {
+        throw new Error('Ungültige Antwort vom Server erhalten.');
+      }
+
+      if (!data || data.ok === false) {
+        throw new Error((data && data.error) ? data.error : 'Anfrage fehlgeschlagen.');
+      }
+
+      return data;
+    }
+
+    function canCreateReport() {
+      if (!isUnlocked || !currentUser) return false;
+      const rang = String(currentUser.rang ?? '').trim();
+      return ALLOWED_REPORT_RANKS.includes(rang);
+    }
+
+    function updateMemberViewUi() {
+      const toggleBtn = document.getElementById('toggle-members-btn');
+      const filterRow = document.getElementById('filter-row');
+
+      if (toggleBtn) {
+        toggleBtn.textContent = showAllMembers ? 'Zeige nur mich' : 'Zeige alle Mitglieder';
+      }
+
+      if (filterRow) {
+        filterRow.classList.toggle('visible', showAllMembers);
+      }
+
+      if (!showAllMembers) {
+        closeSortMenu();
+      }
+    }
+
+    function toggleAllMembers() {
+      if (!isUnlocked) return;
+      showAllMembers = !showAllMembers;
+      if (!showAllMembers) {
+        currentSort = 'name';
+        updateSortUi();
+      }
+      updateMemberViewUi();
+      renderList();
+    }
+
+    function onRecaptchaScriptLoaded() {
+      recaptchaScriptReady = true;
+      renderLoginRecaptchaIfReady();
+    }
+
+    function renderLoginRecaptchaIfReady() {
+      const container = document.getElementById('login-recaptcha-container');
+      const status = document.getElementById('lock-status');
+      if (!container) return;
+
+      if (!recaptchaSiteKey) {
+        if (status) {
+          status.className = 'status-banner error';
+          status.textContent = 'RECAPTCHA_SITE_KEY ist nicht hinterlegt.';
+        }
+        return;
+      }
+
+      if (!recaptchaScriptReady || typeof grecaptcha === 'undefined' || typeof grecaptcha.render !== 'function') {
+        return;
+      }
+
+      if (loginRecaptchaWidgetId !== null) return;
+
+      try {
+        loginRecaptchaWidgetId = grecaptcha.render(container, {
+          sitekey: recaptchaSiteKey
+        });
+      } catch (err) {
+        if (status) {
+          status.className = 'status-banner error';
+          status.textContent = 'CAPTCHA konnte nicht initialisiert werden.';
+        }
+      }
+    }
+
+    async function loadInitialConfig() {
+      const status = document.getElementById('lock-status');
+      if (recaptchaSiteKey) {
+        renderLoginRecaptchaIfReady();
+        return;
+      }
+
+      try {
+        const cfg = await callApi('getConfig');
+        if (cfg && cfg.recaptchaSiteKey) {
+          recaptchaSiteKey = String(cfg.recaptchaSiteKey).trim();
+          renderLoginRecaptchaIfReady();
+        }
+      } catch (err) {
+        if (status) {
+          status.className = 'status-banner error';
+          status.textContent = err && err.message ? err.message : 'Konfiguration konnte nicht geladen werden.';
+        }
+      }
+    }
+
+    function resetLoginRecaptcha() {
+      if (
+        typeof grecaptcha !== 'undefined' &&
+        typeof grecaptcha.reset === 'function' &&
+        loginRecaptchaWidgetId !== null
+      ) {
+        try {
+          grecaptcha.reset(loginRecaptchaWidgetId);
+        } catch (err) {
+          // Ignorieren
+        }
+      }
+    }
+
+    function getLoginRecaptchaToken() {
+      if (
+        typeof grecaptcha === 'undefined' ||
+        typeof grecaptcha.getResponse !== 'function' ||
+        loginRecaptchaWidgetId === null
+      ) {
+        return '';
+      }
+
+      try {
+        return grecaptcha.getResponse(loginRecaptchaWidgetId);
+      } catch (err) {
+        return '';
+      }
+    }
+
+    function formatCountdown(remainingMs) {
+      const totalSeconds = Math.max(0, Math.ceil(remainingMs / 1000));
+      const minutes = Math.floor(totalSeconds / 60);
+      const seconds = totalSeconds % 60;
+      return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function updateCountdownDisplay() {
+      const el = document.getElementById('session-countdown');
+      if (!el) return;
+      const remainingMs = Math.max(0, sessionExpiresAt - Date.now());
+      el.textContent = `Sitzung läuft ab in: ${formatCountdown(remainingMs)}`;
+      return remainingMs;
+    }
+
+    function stopSessionCountdown() {
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    }
+
+    function startSessionCountdown(expiresAtTimestamp) {
+      stopSessionCountdown();
+      sessionExpiresAt = Number(expiresAtTimestamp) || (Date.now() + SESSION_DURATION_MS);
+      updateCountdownDisplay();
+
+      countdownInterval = setInterval(() => {
+        if (!isUnlocked) {
+          stopSessionCountdown();
+          return;
+        }
+        const remaining = updateCountdownDisplay();
+        if (remaining <= 0) {
+          stopSessionCountdown();
+          resetAppToLockScreen('Sitzung abgelaufen. Bitte erneut anmelden.');
+        }
+      }, 1000);
+    }
+
+    function renderUserHeader() {
+      const greetingEl = document.getElementById('greeting-text');
+      const badgeEl = document.getElementById('rank-badge');
+      const actionRowEl = document.getElementById('report-action-row');
+
+      const name = currentUser ? String(currentUser.name ?? '').trim() : '';
+      const rang = currentUser ? String(currentUser.rang ?? '').trim() : '';
+
+      if (greetingEl) {
+        greetingEl.textContent = `Guten Tag, ${name}!`;
+      }
+
+      if (badgeEl) {
+        if (rang) {
+          badgeEl.textContent = rang;
+          badgeEl.style.display = 'inline-block';
+        } else {
+          badgeEl.textContent = '';
+          badgeEl.style.display = 'none';
+        }
+      }
+
+      if (actionRowEl) {
+        actionRowEl.style.display = canCreateReport() ? 'block' : 'none';
+      }
+    }
+
+    async function submitAppPin(event) {
+      event.preventDefault();
+      const memberInput = document.getElementById('member-input');
+      const input = document.getElementById('app-pin-input');
+      const btn = document.getElementById('unlock-btn');
+      const status = document.getElementById('lock-status');
+
+      const enteredMember = memberInput ? memberInput.value.trim() : '';
+      const enteredPin = input ? input.value.trim() : '';
+
+      if (!enteredMember) {
+        status.className = 'status-banner error';
+        status.textContent = 'Bitte ein Mitglied eingeben.';
+        return;
+      }
+
+      if (!enteredPin) {
+        status.className = 'status-banner error';
+        status.textContent = 'Bitte die PIN eingeben.';
+        return;
+      }
+
+      if (!/^\d{1,10}$/.test(enteredPin)) {
+        status.className = 'status-banner error';
+        status.textContent = 'Die PIN darf nur aus maximal 10 Ziffern bestehen.';
+        return;
+      }
+
+      const captchaToken = getLoginRecaptchaToken();
+      if (!captchaToken) {
+        status.className = 'status-banner error';
+        status.textContent = 'Bitte das reCAPTCHA bestätigen.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Anmeldung...';
+      status.className = 'status-banner';
+      status.textContent = '';
+
+      try {
+        const payload = await callApi('unlockApp', {
+          memberName: enteredMember,
+          pin: enteredPin,
+          recaptchaToken: captchaToken
+        });
+
+        btn.disabled = false;
+        btn.textContent = 'Anmelden';
+
+        if (!payload || !payload.sessionToken) {
+          resetLoginRecaptcha();
+          status.className = 'status-banner error';
+          status.textContent = 'Sitzung konnte nicht gestartet werden.';
+          return;
+        }
+
+        sessionToken = payload.sessionToken;
+        currentUser = payload.user || { name: enteredMember, rang: '' };
+        rawItems = Array.isArray(payload.items) ? payload.items : [];
+        isUnlocked = true;
+        showAllMembers = false;
+        currentSort = 'name';
+
+        document.getElementById('lock-screen').style.display = 'none';
+        document.getElementById('app-content').style.display = 'block';
+
+        startSessionCountdown(payload.expiresAt);
+        renderUserHeader();
+        populatePlayerSelects();
+        updateSortUi();
+        updateMemberViewUi();
+        renderList();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Anmelden';
+        if (input) {
+          input.value = '';
+        }
+        resetLoginRecaptcha();
+        status.className = 'status-banner error';
+        status.textContent = err && err.message ? err.message : 'Anmeldung fehlgeschlagen.';
+      }
+    }
+
+    function resetLoginForm(message = '') {
+      const loginForm = document.getElementById('pin-unlock-form');
+      if (loginForm) {
+        loginForm.reset();
+      }
+      const memberInput = document.getElementById('member-input');
+      if (memberInput) {
+        memberInput.value = '';
+      }
+      const pinInput = document.getElementById('app-pin-input');
+      if (pinInput) {
+        pinInput.value = '';
+      }
+      const lockStatus = document.getElementById('lock-status');
+      if (lockStatus) {
+        if (message) {
+          lockStatus.className = 'status-banner error';
+          lockStatus.textContent = message;
+        } else {
+          lockStatus.className = 'status-banner';
+          lockStatus.textContent = '';
+        }
+      }
+      resetLoginRecaptcha();
+    }
+
+    function resetAppToLockScreen(lockMessage = '') {
+      const tokenToRevoke = sessionToken;
+
+      stopSessionCountdown();
+      sessionToken = '';
+      sessionExpiresAt = 0;
+      currentUser = null;
+      rawItems = [];
+      isUnlocked = false;
+      currentSort = 'name';
+      showAllMembers = false;
+
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+      }
+
+      const toast = document.getElementById('save-toast');
+      if (toast) {
+        toast.classList.remove('visible');
+        toast.textContent = '';
+      }
+
+      closeSortMenu();
+      updateSortUi();
+      updateMemberViewUi();
+
+      const modal = document.getElementById('report-modal');
+      if (modal) {
+        modal.classList.remove('open');
+      }
+      resetReportForm();
+
+      const listEl = document.getElementById('list');
+      if (listEl) {
+        listEl.innerHTML = '';
+      }
+
+      resetLoginForm(lockMessage);
+
+      document.getElementById('app-content').style.display = 'none';
+      document.getElementById('lock-screen').style.display = 'block';
+
+      if (tokenToRevoke) {
+        callApi('logoutApp', { sessionToken: tokenToRevoke }).catch(() => {});
+      }
+    }
+
+    function logoutUser() {
+      resetAppToLockScreen();
+    }
+
+    function getTodayDateString() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+
+    function setTodayDate() {
+      const dateInput = document.getElementById('Datum');
+      if (dateInput) {
+        dateInput.value = getTodayDateString();
+      }
+    }
+
+    function resetReportForm() {
+      const form = document.getElementById('report-form');
+      const status = document.getElementById('form-status');
+
+      if (form) {
+        form.reset();
+      }
+      if (status) {
+        status.className = 'status-banner';
+        status.textContent = '';
+      }
+      setTodayDate();
+    }
+
+    function showToastConfirmation(message) {
+      const toast = document.getElementById('save-toast');
+      toast.textContent = message;
+      toast.classList.add('visible');
+
+      if (toastTimer) {
+        clearTimeout(toastTimer);
+      }
+
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('visible');
+        toast.textContent = '';
+      }, 3500);
+    }
+
+    function populatePlayerSelects() {
+      const players = rawItems
+        .map(item => ({
+          name: String(item['Name'] ?? '').trim(),
+          code: String(item['Kurzzeichen'] ?? '').trim()
+        }))
+        .filter(p => p.name.length > 0 && p.code.length > 0)
+        .sort((a, b) => a.name.localeCompare(b.name, 'de'));
+
+      const seenCodes = new Set();
+      const uniquePlayers = players.filter(p => {
+        if (seenCodes.has(p.code)) return false;
+        seenCodes.add(p.code);
+        return true;
+      });
+
+      document.querySelectorAll('.player-select').forEach(select => {
+        select.innerHTML = '<option value="">– Bitte wählen –</option>';
+        uniquePlayers.forEach(player => {
+          const opt = document.createElement('option');
+          opt.value = player.code;
+          opt.textContent = player.name;
+          select.appendChild(opt);
+        });
+      });
+    }
+
+    function setupPinInput() {
+      const appPinInput = document.getElementById('app-pin-input');
+      if (appPinInput) {
+        appPinInput.addEventListener('input', () => {
+          const digitsOnly = appPinInput.value.replace(/\D/g, '').slice(0, 10);
+          if (appPinInput.value !== digitsOnly) {
+            appPinInput.value = digitsOnly;
+          }
+        });
+      }
+    }
+
+    function parseGermanNumber(value) {
+      if (value === null || value === undefined) return NaN;
+      const cleaned = String(value)
+        .replace(/€/g, '')
+        .replace(/\s+/g, '')
+        .replace(',', '.');
+      if (!/^-?\d+(\.\d+)?$/.test(cleaned)) return NaN;
+      return Number(cleaned);
+    }
+
+    function parseMetricNumber(val) {
+      if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+      if (val === '' || val === null || val === undefined) return 0;
+      const num = parseGermanNumber(val);
+      return Number.isNaN(num) ? 0 : num;
+    }
+
+    function formatEuroInput(inputEl) {
+      const raw = inputEl.value.trim();
+      if (!raw) {
+        inputEl.value = '';
+        return;
+      }
+      const num = parseGermanNumber(raw);
+      if (!Number.isNaN(num)) {
+        inputEl.value = euroFormatter.format(num);
+      }
+    }
+
+    function unformatEuroInput(inputEl) {
+      const raw = inputEl.value.trim();
+      if (!raw) return;
+      const num = parseGermanNumber(raw);
+      if (!Number.isNaN(num)) {
+        inputEl.value = String(num).replace('.', ',');
+      }
+    }
+
+    function setupNumericInputs() {
+      const betragInput = document.getElementById('Betrag');
+
+      document.querySelectorAll('.numeric-only').forEach(input => {
+        input.addEventListener('input', () => {
+          const isIntegerField = input.inputMode === 'numeric';
+          let val = input.value;
+
+          if (isIntegerField) {
+            val = val.replace(/\D/g, '');
+          } else {
+            val = val
+              .replace(/€/g, '')
+              .replace(/\s+/g, '')
+              .replace(/[^0-9,.-]/g, '')
+              .replace(/(?!^)-/g, '');
+
+            const sepMatch = val.match(/[,.]/);
+            if (sepMatch) {
+              const sepIndex = sepMatch.index;
+              const before = val.slice(0, sepIndex + 1);
+              const after = val.slice(sepIndex + 1).replace(/[,.]/g, '');
+              val = before + after;
+            }
+          }
+
+          if (input.value !== val) {
+            input.value = val;
+          }
+        });
+      });
+
+      if (betragInput) {
+        betragInput.addEventListener('focus', () => unformatEuroInput(betragInput));
+        betragInput.addEventListener('blur', () => formatEuroInput(betragInput));
+      }
+    }
+
+    async function refreshPlayerData(onComplete) {
+      if (!isUnlocked || !sessionToken) {
+        if (typeof onComplete === 'function') onComplete();
+        return;
+      }
+
+      try {
+        const res = await callApi('getSheetData', { sessionToken: sessionToken });
+        rawItems = Array.isArray(res.items) ? res.items : [];
+        populatePlayerSelects();
+        renderList();
+        if (typeof onComplete === 'function') onComplete();
+      } catch (err) {
+        const msg = err && err.message ? String(err.message) : '';
+        if (msg.toLowerCase().includes('sitzung') || msg.toLowerCase().includes('gesperrt')) {
+          resetAppToLockScreen(msg);
+          return;
+        }
+        if (typeof onComplete === 'function') onComplete();
+      }
+    }
+
+    function openReportModal() {
+      if (!canCreateReport()) return;
+      const modal = document.getElementById('report-modal');
+      if (!modal) return;
+      resetReportForm();
+      modal.classList.add('open');
+    }
+
+    function closeReportModal() {
+      document.getElementById('report-modal').classList.remove('open');
+      resetReportForm();
+    }
+
+    function handleBackdropClick(event) {
+      if (event.target.id === 'report-modal') {
+        closeReportModal();
+      }
+    }
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') {
+        const modal = document.getElementById('report-modal');
+        if (modal && modal.classList.contains('open')) {
+          closeReportModal();
+        }
+      }
+    });
+
+    function updateSortUi() {
+      const labelEl = document.getElementById('sort-current-label');
+      if (labelEl) {
+        labelEl.textContent = sortLabels[currentSort] || 'Name';
+      }
+
+      document.querySelectorAll('.filter-option').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.sort === currentSort);
+      });
+    }
+
+    function toggleSortMenu(event) {
+      if (!showAllMembers) return;
+      event.stopPropagation();
+      const menu = document.getElementById('sort-menu');
+      const btn = document.getElementById('sort-filter-btn');
+      if (!menu) return;
+
+      const isOpen = menu.classList.toggle('open');
+      if (btn) {
+        btn.setAttribute('aria-expanded', String(isOpen));
+      }
+    }
+
+    function closeSortMenu() {
+      const menu = document.getElementById('sort-menu');
+      const btn = document.getElementById('sort-filter-btn');
+      if (menu) menu.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+    }
+
+    function setSortMode(mode) {
+      if (!sortLabels[mode]) return;
+      currentSort = mode;
+      updateSortUi();
+      closeSortMenu();
+      renderList();
+    }
+
+    document.addEventListener('click', event => {
+      const menu = document.getElementById('sort-menu');
+      const btn = document.getElementById('sort-filter-btn');
+      if (!menu || !menu.classList.contains('open')) return;
+      if (!menu.contains(event.target) && event.target !== btn && !btn.contains(event.target)) {
+        closeSortMenu();
+      }
+    });
+
+    function getVisibleItems() {
+      if (showAllMembers) {
+        return [...rawItems];
+      }
+
+      const ownName = currentUser ? String(currentUser.name ?? '').trim() : '';
+      if (!ownName) return [];
+
+      return rawItems.filter(item => String(item['Name'] ?? '').trim() === ownName);
+    }
+
+    function getSortedItems() {
+      const copy = getVisibleItems();
+
+      if (!showAllMembers || currentSort === 'name') {
+        return copy.sort((a, b) =>
+          String(a['Name'] ?? '').trim().localeCompare(String(b['Name'] ?? '').trim(), 'de')
+        );
+      }
+
+      const countKey = `${currentSort}-Anzahl`;
+      const avgKey = `${currentSort}-Schnitt`;
+
+      return copy.sort((a, b) => {
+        const countDiff = parseMetricNumber(b[countKey]) - parseMetricNumber(a[countKey]);
+        if (countDiff !== 0) return countDiff;
+
+        const avgDiff = parseMetricNumber(b[avgKey]) - parseMetricNumber(a[avgKey]);
+        if (avgDiff !== 0) return avgDiff;
+
+        return String(a['Name'] ?? '').trim().localeCompare(String(b['Name'] ?? '').trim(), 'de');
+      });
+    }
+
+    async function submitReport(event) {
+      event.preventDefault();
+
+      const form = document.getElementById('report-form');
+      const saveBtn = document.getElementById('save-report-btn');
+      const status = document.getElementById('form-status');
+      const betragInput = document.getElementById('Betrag');
+
+      if (!canCreateReport()) {
+        status.className = 'status-banner error';
+        status.textContent =
+          'Nur Mitglieder mit dem Rang "Sergeant", "Corporal", "Lance Corporal" oder "Private" dürfen Spielberichte erstellen.';
+        return;
+      }
+
+      formatEuroInput(betragInput);
+
+      const dateVal = form.elements['Datum'].value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) {
+        status.className = 'status-banner error';
+        status.textContent = 'Bitte ein gültiges Datum auswählen.';
+        return;
+      }
+
+      const numericFieldNames = [
+        'Mitgliederzahl',
+        'Gastzahl',
+        'HS-Wert',
+        'LS-Wert',
+        'TS-Wert',
+        'Betrag'
+      ];
+
+      for (const name of numericFieldNames) {
+        const rawVal = form.elements[name].value.trim();
+        if (rawVal !== '' && Number.isNaN(parseGermanNumber(rawVal))) {
+          status.className = 'status-banner error';
+          status.textContent = `Das Feld "${name}" akzeptiert nur Zahlen.`;
+          return;
+        }
+      }
+
+      const fallbackRang = String(currentUser.rang ?? '').trim();
+
+      const formData = {
+        sessionToken: sessionToken,
+        Datum: dateVal,
+        Mitgliederzahl: form.elements['Mitgliederzahl'].value.trim(),
+        Gastzahl: form.elements['Gastzahl'].value.trim(),
+        'HS-Mitglied': form.elements['HS-Mitglied'].value.trim(),
+        'HS-Wert': form.elements['HS-Wert'].value.trim(),
+        'LS-Mitglied': form.elements['LS-Mitglied'].value.trim(),
+        'LS-Wert': form.elements['LS-Wert'].value.trim(),
+        'TS-Mitglied': form.elements['TS-Mitglied'].value.trim(),
+        'TS-Wert': form.elements['TS-Wert'].value.trim(),
+        Betrag: form.elements['Betrag'].value.trim()
+      };
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Speichert...';
+      status.className = 'status-banner';
+      status.textContent = '';
+
+      try {
+        const response = await callApi('addSpieltag', { formData: formData });
+        const rang = (response && response.rang) ? String(response.rang).trim() : fallbackRang;
+        if (currentUser && rang) {
+          currentUser.rang = rang;
+          renderUserHeader();
+        }
+        resetReportForm();
+        await refreshPlayerData(() => {
+          saveBtn.disabled = false;
+          saveBtn.textContent = 'Speichern';
+          closeReportModal();
+          showToastConfirmation(`Vielen Dank, ${rang}. Der Spielbericht wurde gespeichert.`);
+        });
+      } catch (err) {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Speichern';
+        status.className = 'status-banner error';
+        status.textContent = err && err.message ? err.message : 'Fehler beim Speichern.';
+      }
+    }
+
+    function formatValue(val, fallback = '–') {
+      if (val === '' || val === null || val === undefined) return fallback;
+      return escapeHtml(val);
+    }
+
+    function renderGroupBox(groupPrefix, displayLabel, item) {
+      const count = formatValue(item[`${groupPrefix}-Anzahl`]);
+      const avg = formatValue(item[`${groupPrefix}-Schnitt`]);
+      const isSortedField = showAllMembers && currentSort === groupPrefix;
+
+      return `
+        <div class="metric-box${isSortedField ? ' sorted-active' : ''}">
+          <div class="metric-label">${escapeHtml(displayLabel)}</div>
+          <div class="metric-count">${count}</div>
+          <div class="metric-avg">Ø ${avg}</div>
+        </div>
+      `;
+    }
+
+    function renderList() {
+      const container = document.getElementById('list');
+
+      if (!Array.isArray(rawItems) || rawItems.length === 0) {
+        container.innerHTML = '<div class="empty">Keine Einträge gefunden.</div>';
+        return;
+      }
+
+      const sortedItems = getSortedItems();
+
+      if (sortedItems.length === 0) {
+        container.innerHTML = '<div class="empty">Keine eigene Statistikkarte gefunden.</div>';
+        return;
+      }
+
+      container.innerHTML = sortedItems.map(item => {
+        const name = formatValue(item['Name'], 'Ohne Namen');
+
+        return `
+          <article class="card">
+            <div class="card-header">
+              <h2 class="title">${name}</h2>
+            </div>
+            <div class="metrics-grid">
+              ${renderGroupBox('HS', 'High-Score', item)}
+              ${renderGroupBox('LS', 'Low-Score', item)}
+              ${renderGroupBox('TS', 'Tagessiege', item)}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    setTodayDate();
+    setupPinInput();
+    setupNumericInputs();
+    loadInitialConfig();
+  </script>
 </body>
 </html>
